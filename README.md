@@ -1,11 +1,5 @@
 # BARONG AI
 
-<p align="center">
-  <a href="https://github.com/DeragoLabs/derago-ai/releases/latest/download/derago-ai.exe">
-    <img src="assets/download-windows.svg" alt="Download for Windows" width="300">
-  </a>
-</p>
-
 Klien chat **DeepSeek** native yang ringan, ditulis penuh di **Rust** dengan **egui**.
 Dirancang hemat memory (tanpa Electron / webview / Node) — satu file `.exe` kecil.
 

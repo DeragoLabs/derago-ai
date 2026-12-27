@@ -11,11 +11,9 @@
     </linearGradient>
     <clipPath id="round"><rect x="2" y="2" width="316" height="72" rx="16"/></clipPath>
     <style>
-      @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
       @keyframes sweep { 0% { transform: translateX(-180px); } 60%,100% { transform: translateX(360px); } }
       @keyframes pop { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
       .btn { animation: pop 2.8s ease-in-out infinite; transform-origin: 160px 38px; }
-      .arrow { animation: bob 1.6s ease-in-out infinite; transform-origin: center; }
       .shine { animation: sweep 2.8s ease-in-out infinite; }
     </style>
   </defs>
@@ -35,13 +33,6 @@
     <!-- Text -->
     <text x="62" y="31" fill="#ffffff" fill-opacity="0.9" font-family="Segoe UI, Arial, sans-serif" font-size="10" font-weight="600" letter-spacing="2">DERAGO AI</text>
     <text x="62" y="51" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700">Download for Windows</text>
-
-    <!-- Download arrow -->
-    <g class="arrow" transform="translate(288,38)" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <line x1="0" y1="-10" x2="0" y2="6"/>
-      <polyline points="-6,0 0,6 6,0"/>
-      <line x1="-8" y1="11" x2="8" y2="11"/>
-    </g>
 
     <!-- Shine sweep -->
     <g clip-path="url(#round)">

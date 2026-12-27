@@ -1,4 +1,4 @@
-# BARONG AI
+# DERAGO AI
 
 Klien chat **DeepSeek** native yang ringan, ditulis penuh di **Rust** dengan **egui**.
 Dirancang hemat memory (tanpa Electron / webview / Node) — satu file `.exe` kecil.
@@ -25,11 +25,11 @@ cargo run            # debug
 cargo build --release
 ```
 
-Hasil rilis: `target\release\barong-hermes.exe`.
+Hasil rilis: `target\release\derago-ai.exe`.
 
 ## Data
 
-Tersimpan di `%APPDATA%\BARONG-AI-HERMES\`:
+Tersimpan di `%APPDATA%\DERAGO-AI\`:
 - `config.json` — API key + model + system prompt.
 - `history.sqlite` — riwayat obrolan.
 

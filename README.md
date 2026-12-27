@@ -1,7 +1,7 @@
 # BARONG AI
 
 <p align="center">
-  <a href="https://github.com/DeragoLabs/derago-ai/releases/latest">
+  <a href="https://github.com/DeragoLabs/derago-ai/releases/latest/download/derago-ai.exe">
     <img src="assets/download-windows.svg" alt="Download for Windows" width="300">
   </a>
 </p>

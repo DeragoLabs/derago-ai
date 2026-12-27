@@ -1,4 +1,4 @@
-# BARONG AI — HERMES
+# BARONG AI
 
 Klien chat **DeepSeek** native yang ringan, ditulis penuh di **Rust** dengan **egui**.
 Dirancang hemat memory (tanpa Electron / webview / Node) — satu file `.exe` kecil.

@@ -651,53 +651,55 @@ $("#vwe-delete").onclick = () => {
     flash("Dihapus.");
   }, null, "Hapus");
 };
-/* ---------- Update (source dari GitHub, repo tertanam) ---------- */
+/* ---------- Update (langsung, tanpa popup) ---------- */
 const GH_REPO = "DeragoLabs/derago-ai"; // sumber update resmi
-let updUrl = "https://github.com/" + GH_REPO;
-let updChecking = false;
-async function runUpdateCheck(){
-  if (updChecking) return;
-  updChecking = true;
-  $("#upd-result").innerHTML = '<span class="upd-muted">Memeriksa…</span>';
-  $("#upd-open").hidden = true;
+const updBtn = $("#update-btn"), updLabel = $("#upd-label"), updDot = $("#upd-dot");
+let updAvailable = false, updUrl = "https://github.com/" + GH_REPO, updLatest = "", updBusy = false;
+
+function setUpdState(available, latest){
+  updAvailable = available; updLatest = latest || "";
+  updLabel.textContent = available ? "Update tersedia" : "Update";
+  updBtn.classList.toggle("has-update", available);
+  updDot.classList.toggle("hidden", !available);
+  updBtn.title = available ? `Rilis baru ${updLatest} — klik untuk ambil` : "Periksa pembaruan";
+}
+
+// Cek rilis GitHub. silent=true: tidak menampilkan toast "sudah terbaru".
+async function checkUpdate(silent){
+  if (updBusy) return;
+  updBusy = true;
   try {
     const r = await invoke("check_update");
     updUrl = r.url || ("https://github.com/" + GH_REPO);
-    if (r.has_update){
-      $("#upd-result").innerHTML = `<span class="upd-new">Versi baru tersedia: <b>${esc(r.latest)}</b> — klik "Buka GitHub" untuk ambil.</span>`;
-      $("#upd-dot").classList.remove("hidden");
-    } else if (r.note){
-      $("#upd-result").innerHTML = `<span class="upd-muted">${esc(r.note)}</span>`;
-      $("#upd-dot").classList.add("hidden");
-    } else {
-      $("#upd-result").innerHTML = `<span class="upd-ok">Sudah versi terbaru${r.latest ? " (" + esc(r.latest) + ")" : ""}.</span>`;
-      $("#upd-dot").classList.add("hidden");
+    if (r.has_update){ setUpdState(true, r.latest); }
+    else {
+      setUpdState(false, r.latest);
+      if (!silent){
+        if (r.note) flash(r.note);
+        else flash("Sudah versi terbaru" + (r.latest ? " (" + r.latest + ")" : "") + ".");
+      }
     }
-    $("#upd-open").hidden = false;
   } catch(e){
-    $("#upd-result").innerHTML = `<span class="upd-warn">Gagal memeriksa: ${esc(String(e))}</span>`;
-    $("#upd-open").hidden = false;
+    if (!silent) flash("Gagal memeriksa update: " + String(e));
   }
-  updChecking = false;
+  updBusy = false;
 }
-async function openUpdate(){
-  try { const info = await invoke("get_update_info"); state.appVersion = info.current || state.appVersion || ""; } catch(e){}
-  $("#upd-current").textContent = "v" + (state.appVersion || "—");
-  $("#upd-repo-label").textContent = GH_REPO;
-  showOverlay("ov-update");
-  runUpdateCheck(); // otomatis, tanpa input
-}
-$("#update-btn").onclick = openUpdate;
-document.querySelectorAll("[data-upd-close]").forEach(b => b.onclick = () => hideOverlay("ov-update"));
-$("#upd-check").onclick = runUpdateCheck;
-$("#upd-open").onclick = () => invoke("open_url", { url: updUrl });
-// tanam repo ke backend + cek diam-diam saat start (nyalakan titik merah bila ada versi baru)
+
+// Klik tombol: kalau ada update → langsung buka rilisnya; kalau belum → cek sekarang.
+updBtn.onclick = async () => {
+  if (updAvailable){ invoke("open_url", { url: updUrl }); return; }
+  updLabel.textContent = "Memeriksa…";
+  await checkUpdate(false);
+  if (!updAvailable) updLabel.textContent = "Update";
+};
+
+// Start: tanam repo + cek diam-diam (ubah tombol kalau ada rilis baru).
 (async () => {
   try {
     await invoke("set_github_repo", { repo: GH_REPO });
     const info = await invoke("get_update_info"); state.appVersion = info.current || "";
-    const r = await invoke("check_update"); if (r && r.has_update) $("#upd-dot").classList.remove("hidden");
   } catch(e){}
+  checkUpdate(true);
 })();
 
 $("#vw-add-goal").onclick = () => openVwForm("goals", "Tambah Goal", "Nama Goal");

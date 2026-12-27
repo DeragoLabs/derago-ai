@@ -28,7 +28,7 @@
       </div>
       <div class="section-label" data-i18n="history">Riwayat</div>
       <div class="history" id="history"></div>
-      <button class="update-btn" id="update-btn" title="Periksa pembaruan"><i class="fa-solid fa-cloud-arrow-down"></i> <span>Update</span><span class="upd-dot hidden" id="upd-dot"></span></button>
+      <button class="update-btn" id="update-btn" title="Periksa pembaruan"><i class="fa-solid fa-cloud-arrow-down"></i> <span id="upd-label">Update</span><span class="upd-dot hidden" id="upd-dot"></span></button>
       <div class="sidebar-foot">
         <button class="profile" id="profile-btn" title="Profil &amp; Pengaturan">
           <span class="avatar" id="avatar">?</span>
@@ -358,24 +358,6 @@
         <span class="spacer"></span>
         <button class="btn ghost" data-vwe-close>Batal</button>
         <button class="btn primary" id="vwe-save">Simpan</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Update / source dari GitHub -->
-  <div class="overlay hidden" id="ov-update">
-    <div class="modal narrow">
-      <div class="modal-head"><h2><i class="fa-solid fa-cloud-arrow-down"></i> Pembaruan</h2><button class="x" data-upd-close><i class="fa-solid fa-xmark"></i></button></div>
-      <div class="modal-body">
-        <div class="upd-ver">Versi saat ini: <b id="upd-current">—</b></div>
-        <div class="upd-ver">Sumber: <b id="upd-repo-label">—</b></div>
-        <div class="upd-result" id="upd-result">Memeriksa…</div>
-      </div>
-      <div class="modal-foot">
-        <button class="btn ghost" id="upd-open" hidden><i class="fa-brands fa-github"></i> Buka GitHub</button>
-        <span class="spacer"></span>
-        <button class="btn ghost" data-upd-close>Tutup</button>
-        <button class="btn primary" id="upd-check"><i class="fa-solid fa-rotate"></i> Periksa</button>
       </div>
     </div>
   </div>

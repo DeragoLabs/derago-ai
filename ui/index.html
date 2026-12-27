@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DERAGO AI</title>
+  <link rel="stylesheet" href="fa/css/fontawesome.min.css" />
+  <link rel="stylesheet" href="fa/css/solid.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="titlebar" data-tauri-drag-region>
+    <div class="tb-brand" data-tauri-drag-region>DERAGO<span class="ai">AI</span></div>
+    <div class="spacer" data-tauri-drag-region></div>
+    <div class="win-controls">
+      <button class="win-btn" id="win-min" title="Minimize"><svg width="11" height="11" viewBox="0 0 11 11"><line x1="1.5" y1="6" x2="9.5" y2="6" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="win-btn" id="win-max" title="Maximize"><svg width="11" height="11" viewBox="0 0 11 11"><rect x="1.5" y="1.5" width="8" height="8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></button>
+      <button class="win-btn close" id="win-close" title="Close"><svg width="11" height="11" viewBox="0 0 11 11"><line x1="1.5" y1="1.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="1.2"/><line x1="9.5" y1="1.5" x2="1.5" y2="9.5" stroke="currentColor" stroke-width="1.2"/></svg></button>
+    </div>
+  </div>
+  <div class="app">
+    <aside class="sidebar">
+      <button class="newchat" id="newchat"><i class="fa-solid fa-plus"></i> <span data-i18n="new_chat">Obrolan baru</span></button>
+      <button class="newchat vw-btn hidden" id="vw-btn" data-view="vworkspace"><i class="fa-solid fa-cube"></i> <span>Virtual Workspace</span></button>
+      <div class="nav">
+        <button data-view="skills"><i class="fa-solid fa-puzzle-piece"></i> <span data-i18n="skills">Skills</span></button>
+        <button data-view="memory"><i class="fa-solid fa-brain"></i> <span data-i18n="memory">Memory</span></button>
+      </div>
+      <div class="section-label" data-i18n="history">Riwayat</div>
+      <div class="history" id="history"></div>
+      <button class="update-btn" id="update-btn" title="Periksa pembaruan"><i class="fa-solid fa-cloud-arrow-down"></i> <span>Update</span><span class="upd-dot hidden" id="upd-dot"></span></button>
+      <div class="sidebar-foot">
+        <button class="profile" id="profile-btn" title="Profil &amp; Pengaturan">
+          <span class="avatar" id="avatar">?</span>
+          <span class="pinfo">
+            <span class="pname" id="pname">Profil</span>
+            <span class="pbalance" id="pbalance"></span>
+          </span>
+        </button>
+        <button class="icon-btn" id="settings-btn" title="Pengaturan"><i class="fa-solid fa-gear"></i></button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div class="topbar-title" id="topbar-title"></div>
+        <div class="spacer"></div>
+        <button class="icon-btn" id="ws-btn" title="Buka folder obrolan ini"><i class="fa-solid fa-folder-open"></i></button>
+        <button class="icon-btn" id="export-btn" title="Ekspor obrolan ke Markdown"><i class="fa-solid fa-file-arrow-down"></i></button>
+      </div>
+      <div class="scroll" id="scroll">
+        <div class="col" id="chat"></div>
+      </div>
+      <div class="composer-wrap">
+        <div class="attachments" id="attachments"></div>
+        <div class="composer">
+          <button class="attach" id="attach-btn" title="Lampirkan file"><i class="fa-solid fa-paperclip"></i></button>
+          <textarea id="input" rows="1" placeholder="Tulis pesan ke DERAGO AI…"></textarea>
+          <div class="model-pick in-form" id="model">
+            <button type="button" class="model-pick-btn" id="model-btn"><span id="model-cur">Model</span><i class="fa-solid fa-chevron-down"></i></button>
+            <div class="model-menu hidden" id="model-menu"></div>
+          </div>
+          <button class="mic hidden" id="mic-btn" title="Dikte suara"><i class="fa-solid fa-microphone"></i></button>
+          <button class="send" id="send" title="Kirim"><i class="fa-solid fa-paper-plane"></i></button>
+        </div>
+        <div class="composer-foot">
+          <select class="model-select agent-select" id="provider" title="Penyedia / Agent AI">
+            <option value="deepseek">DeepSeek</option>
+            <option value="soon" disabled>Penyedia lain — Segera</option>
+          </select>
+          <span class="spacer"></span>
+          <span class="tokens" id="tokens"></span>
+          <div class="folder-chip" id="folder-chip" role="button" tabindex="0" title="Workspace obrolan ini"><i class="fa-solid fa-folder"></i> <span id="folder-name">Workspace</span><span class="fc-clear hidden" id="folder-clear" title="Kembali ke Workspace"><i class="fa-solid fa-xmark"></i></span></div>
+        </div>
+        <div class="status" id="status"></div>
+        <div class="listening hidden" id="listening">
+          <span class="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="lt">Mendengarkan… <b>Anda juga bisa mengetik</b></span>
+        </div>
+      </div>
+
+      <!-- Skills page (in-place, not a popup) -->
+      <section class="page hidden" id="page-skills">
+        <div class="page-head">
+          <h2><i class="fa-solid fa-puzzle-piece"></i> Skills</h2>
+          <div class="spacer"></div>
+          <button class="btn primary" id="skill-new"><i class="fa-solid fa-plus"></i> Skill baru</button>
+        </div>
+        <div class="page-scroll">
+          <p class="page-desc">Skill = instruksi/kemampuan tambahan (file <code>.md</code>) yang otomatis disuntikkan ke setiap obrolan saat aktif — misal "Penulis SEO", "Reviewer kode", "Gaya bahasa santai". Anda bisa menambah, menyunting, mengaktifkan, dan menghapusnya sendiri.</p>
+          <div id="skills-list"></div>
+        </div>
+      </section>
+
+      <!-- Memory page (in-place) -->
+      <section class="page hidden" id="page-memory">
+        <div class="page-head">
+          <h2><i class="fa-solid fa-brain"></i> Memory</h2>
+          <div class="spacer"></div>
+          <button class="btn primary" id="mem-new"><i class="fa-solid fa-plus"></i> Memory baru</button>
+        </div>
+        <div class="page-scroll">
+          <p class="page-desc">Memory menyimpan <b>fakta jangka panjang tentang Anda</b> yang diingat AI di semua obrolan — misal "Nama saya Barong", "Saya pakai Windows 11", "Proyek utama: Derago AI". Bisa terisi <b>otomatis</b> saat AI menandai sesuatu yang penting, atau Anda <b>tambah manual</b>. Matikan untuk menonaktifkan sementara, atau hapus permanen.</p>
+          <div id="mem-list"></div>
+        </div>
+      </section>
+
+      <!-- Virtual Workspace page (coming soon) -->
+      <section class="page hidden" id="page-vworkspace">
+        <div class="page-head">
+          <h2><i class="fa-solid fa-cube"></i> Virtual Workspace</h2>
+        </div>
+        <div class="page-scroll">
+          <div class="vw">
+            <div class="vw-tabs">
+              <button class="vw-tab active" data-vpane="dashboard"><i class="fa-solid fa-gauge-high"></i><span>Dashboard</span><em>Coming soon</em></button>
+              <button class="vw-tab" data-vpane="target"><i class="fa-solid fa-bullseye"></i><span>Target</span><em>Coming soon</em></button>
+              <button class="vw-tab" data-vpane="goals"><i class="fa-solid fa-flag-checkered"></i><span>Goals</span><em>Coming soon</em></button>
+              <button class="vw-tab" data-vpane="result"><i class="fa-solid fa-chart-line"></i><span>Result</span><em>Coming soon</em></button>
+            </div>
+
+            <!-- Dashboard -->
+            <div class="vw-pane" data-vpane="dashboard">
+              <div class="vw-barhead"><h3>Dashboard</h3></div>
+              <div class="vw-stats">
+                <div class="vw-stat"><span class="vs-label">Target</span><span class="vs-val" id="vw-stat-targets">0</span></div>
+                <div class="vw-stat"><span class="vs-label">Goals</span><span class="vs-val" id="vw-stat-goals">0</span></div>
+                <div class="vw-stat"><span class="vs-label">Progres</span><span class="vs-val">—</span></div>
+                <div class="vw-stat"><span class="vs-label">Result</span><span class="vs-val">—</span></div>
+              </div>
+              <div class="vw-agent2">
+                <div class="va-left"><div class="va-title"><i class="fa-solid fa-robot"></i> Agent ke-2 — Instruksi (.md)</div><div class="va-desc">Berkas <b>agent2.md</b> yang mengarahkan asisten Virtual Workspace.</div></div>
+                <button class="btn ghost" id="vw-edit-agent2"><i class="fa-solid fa-pen"></i> Edit .md</button>
+              </div>
+            </div>
+
+            <!-- Target (daftar tugas / task) -->
+            <div class="vw-pane hidden" data-vpane="target">
+              <div class="vw-barhead"><h3>Target <span class="desc">(daftar tugas)</span></h3><button class="btn primary vw-add" id="vw-add-target"><i class="fa-solid fa-plus"></i> Tambah Target</button></div>
+              <div class="vw-tasks" id="vw-targets"></div>
+              <div class="vw-empty hidden" id="vw-targets-empty"><i class="fa-solid fa-bullseye"></i> Belum ada target. Klik <b>Tambah Target</b> untuk menambah tugas.</div>
+            </div>
+
+            <!-- Goals -->
+            <div class="vw-pane hidden" data-vpane="goals">
+              <div class="vw-barhead"><h3>Goals</h3><button class="btn primary vw-add" id="vw-add-goal"><i class="fa-solid fa-plus"></i> Tambah Goals</button></div>
+              <div class="vw-goalgrid" id="vw-goals"></div>
+              <div class="vw-empty hidden" id="vw-goals-empty"><i class="fa-regular fa-flag"></i> Belum ada goal. Klik <b>Tambah Goals</b> untuk membuat berkas <b>.md</b> baru.</div>
+            </div>
+
+            <!-- Result -->
+            <div class="vw-pane hidden" data-vpane="result">
+              <div class="vw-barhead"><h3>Result</h3><span class="soon-pill">Coming soon</span></div>
+              <div class="vw-table">
+                <div class="vw-tr vw-th"><span>Item</span><span>Target</span><span>Hasil</span><span>Selisih</span></div>
+                <div class="vw-tr vw-skel"><span></span><span></span><span></span><span></span></div>
+                <div class="vw-tr vw-skel"><span></span><span></span><span></span><span></span></div>
+                <div class="vw-tr vw-skel"><span></span><span></span><span></span><span></span></div>
+              </div>
+              <div class="vw-empty"><i class="fa-solid fa-chart-line"></i> Hasil & evaluasi akan tampil di sini — <b>Coming soon</b>.</div>
+            </div>
+          </div>
+        </div>
+        <!-- floating workspace assistant -->
+        <button class="vw-fab" id="vw-fab" title="Asisten Workspace"><i class="fa-solid fa-comment-dots"></i></button>
+        <div class="vw-chat hidden" id="vw-chat">
+          <div class="vwc-head">
+            <div class="vwc-title"><i class="fa-solid fa-robot"></i> Asisten Workspace <span class="soon-pill">Coming soon</span></div>
+            <button class="vwc-x" id="vw-chat-x" title="Tutup"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="vwc-body">
+            <div class="vwc-soon"><i class="fa-solid fa-robot"></i><p>Agent ke-2 untuk Virtual Workspace sedang disiapkan.<br><b>Coming soon.</b></p></div>
+          </div>
+          <div class="vwc-foot">
+            <input id="vw-chat-input" placeholder="Tanya asisten workspace…" disabled />
+            <button class="vwc-send" disabled title="Coming soon"><i class="fa-solid fa-paper-plane"></i></button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Onboarding (first run / no key) -->
+  <div class="onboard hidden" id="onboarding">
+    <div class="onboard-card">
+      <div class="onboard-logo">DERAGO<span class="ai">AI</span></div>
+
+      <div class="onboard-step" data-step="1">
+        <h2>Mau terhubung sebagai siapa?</h2>
+        <p class="sub">Pilih penyedia AI untuk menggerakkan DERAGO AI.</p>
+        <div class="providers">
+          <button class="provider" id="pv-deepseek">
+            <i class="fa-solid fa-bolt"></i>
+            <div class="pv-name">DeepSeek</div>
+            <div class="pv-desc">deepseek-chat &amp; reasoner · resmi</div>
+          </button>
+          <button class="provider disabled" disabled>
+            <span class="soon">Segera</span>
+            <i class="fa-solid fa-clock"></i>
+            <div class="pv-name">Penyedia lain</div>
+            <div class="pv-desc">Coming soon</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="onboard-step" data-step="2" hidden>
+        <button class="back" id="onb-back"><i class="fa-solid fa-arrow-left"></i> Kembali</button>
+        <h2>Lengkapi profil Anda</h2>
+        <p class="sub">Nama profil &amp; API key DeepSeek. Semua disimpan lokal di perangkat Anda — tidak dikirim ke mana pun selain DeepSeek.</p>
+        <input type="text" id="onb-name" placeholder="Nama profil (mis. Someone)" autocomplete="off" />
+        <input type="password" id="onb-key" placeholder="API key DeepSeek — sk-…" autocomplete="off" />
+        <button class="btn primary onb-start" id="onb-start">Mulai <i class="fa-solid fa-arrow-right"></i></button>
+        <div class="onb-err" id="onb-err"></div>
+      </div>
+    </div>
+    <div class="onboard-foot">Derago AI v0.3.0 · Made By <span class="heart">♥︎</span></div>
+  </div>
+
+  <!-- Settings popup -->
+  <div class="overlay hidden" id="ov-settings">
+    <div class="modal wide settings-modal">
+      <div class="modal-head"><h2><i class="fa-solid fa-gear"></i> <span data-i18n="settings">Pengaturan</span></h2><button class="x" data-set-close><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="set-tabs">
+        <div class="segrow">
+          <button class="seg active" data-seg="general" data-i18n="general">Umum</button>
+          <button class="seg" data-seg="model">Model &amp; API</button>
+          <button class="seg" data-seg="tools">Tools</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div data-pane="general">
+          <div class="field"><label>Nama</label>
+            <input type="text" id="set-name" placeholder="Nama Anda (mis. Barong)" autocomplete="off" />
+          </div>
+          <div class="field"><label data-i18n="theme">Theme</label>
+            <select id="set-theme"><option value="dark">Gelap</option><option value="light">Terang</option></select>
+          </div>
+          <div class="field"><label>Language</label>
+            <select id="set-lang"><option value="id">Indonesia</option><option value="en">English</option></select>
+          </div>
+          <div class="row"><div><div class="label">Voice (dikte suara)</div><div class="desc">Tampilkan tombol mikrofon di kolom chat untuk menulis lewat suara.</div></div>
+            <label class="switch"><input type="checkbox" id="set-voice"><span class="track"></span></label>
+          </div>
+        </div>
+        <div data-pane="model" hidden>
+          <div class="field"><label>Penyedia (Agent)</label>
+            <div class="providers mini">
+              <button type="button" class="provider selected" id="set-pv-deepseek">
+                <i class="fa-solid fa-bolt"></i>
+                <div class="pv-name">DeepSeek</div>
+                <div class="pv-desc">Resmi · aktif</div>
+              </button>
+              <button type="button" class="provider disabled" disabled>
+                <span class="soon">Segera</span>
+                <i class="fa-solid fa-clock"></i>
+                <div class="pv-name">Agent ke-2</div>
+                <div class="pv-desc">Coming soon</div>
+              </button>
+            </div>
+          </div>
+          <div class="field"><label>API Key Agent ke-2 <span class="desc">(membuka Virtual Workspace)</span></label>
+            <input type="password" id="set-agent2-key" placeholder="Tempel API key agent ke-2…" autocomplete="off" />
+            <div class="desc">Agent ke-2 masih <b>Coming soon</b>. Mengisi key ini akan <b>membuka Virtual Workspace</b> &amp; bubble chat-nya.</div>
+          </div>
+          <div class="field"><label>API key DeepSeek <span class="desc">(platform.deepseek.com)</span></label>
+            <input type="password" id="set-key" placeholder="sk-…" />
+          </div>
+          <div class="field"><label>Model <span class="desc">(info — ganti model lewat dropdown di bawah kolom chat)</span></label>
+            <div class="model-cards" id="set-models"></div>
+          </div>
+          <div class="field"><label>Temperature: <span id="temp-val">1.0</span> <span class="desc">(0 = fokus, 2 = kreatif)</span></label>
+            <input type="range" id="set-temp" min="0" max="2" step="0.1" />
+          </div>
+          <div class="field"><label>Maksimum token jawaban</label>
+            <input type="text" id="set-maxtok" inputmode="numeric" placeholder="4096" />
+          </div>
+        </div>
+        <div data-pane="tools" hidden>
+          <div class="row"><div><div class="label">Aktifkan tools (terminal / file / web)</div><div class="desc">Membaca file &amp; web berjalan otomatis. Perintah &amp; tulis file minta izin.</div></div>
+            <label class="switch"><input type="checkbox" id="set-tools"><span class="track"></span></label>
+          </div>
+          <div class="row"><div><div class="label">Mode otomatis</div><div class="desc">Jalankan SEMUA tool tanpa konfirmasi, termasuk perintah. Hati-hati.</div></div>
+            <label class="switch"><input type="checkbox" id="set-auto"><span class="track"></span></label>
+          </div>
+          <div class="row" id="vw-row"><div><div class="label">Virtual Workspace <span class="vw-lock hidden" id="vw-lock"><i class="fa-solid fa-lock"></i></span></div><div class="desc" id="vw-desc">Ruang kerja virtual terisolasi. Isi <b>API Key Agent ke-2</b> dulu untuk membukanya; saat aktif, tombolnya muncul di sidebar.</div></div>
+            <label class="switch"><input type="checkbox" id="set-vw"><span class="track"></span></label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot" id="set-foot">
+        <span class="spacer"></span>
+        <button class="btn primary" id="save-settings" data-i18n="save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Editor popup (skill / memory) -->
+  <div class="overlay hidden" id="ov-editor">
+    <div class="modal wide">
+      <div class="modal-head"><h2 id="ed-title">Edit</h2><button class="x" data-ed-close><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <input type="hidden" id="ed-kind" />
+        <input type="hidden" id="ed-id" />
+        <div class="field"><label>Nama</label><input type="text" id="ed-name" placeholder="Beri nama singkat" /></div>
+        <div class="field"><label>Deskripsi</label><input type="text" id="ed-desc" placeholder="Keterangan singkat" /></div>
+        <div class="field"><label id="ed-body-label">Instruksi</label><textarea id="ed-body"></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost danger" id="ed-delete"><i class="fa-solid fa-trash"></i> Hapus</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" data-ed-close>Batal</button>
+        <button class="btn primary" id="ed-save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmation popup -->
+  <div class="overlay hidden" id="ov-confirm">
+    <div class="modal narrow">
+      <div class="modal-body confirm-body">
+        <div class="confirm-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+        <h3 id="cf-title">Hapus?</h3>
+        <p id="cf-msg">Tindakan ini tidak dapat dibatalkan.</p>
+      </div>
+      <div class="modal-foot">
+        <span class="spacer"></span>
+        <button class="btn ghost" id="cf-cancel">Batal</button>
+        <button class="btn primary cf-danger" id="cf-ok">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Virtual Workspace: single-field name form (Tambah Target / Goals) -->
+  <div class="overlay hidden" id="ov-vwform">
+    <div class="modal narrow">
+      <div class="modal-head"><h2 id="vwf-title">Tambah</h2><button class="x" data-vwf-close><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label id="vwf-label">Nama</label><input type="text" id="vwf-name" placeholder="Tulis nama…" autocomplete="off" /></div>
+        <div class="field hidden" id="vwf-content-field"><label>Isi <span class="desc">(.md)</span></label><textarea id="vwf-content" class="vwe-area" spellcheck="false" placeholder="Tulis misi / detail goal di sini…"></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <span class="spacer"></span>
+        <button class="btn ghost" data-vwf-close>Batal</button>
+        <button class="btn primary" id="vwf-save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Virtual Workspace: markdown editor (agent2.md / goal / target) -->
+  <div class="overlay hidden" id="ov-vwedit">
+    <div class="modal wide">
+      <div class="modal-head"><h2 id="vwe-title">Edit .md</h2><button class="x" data-vwe-close><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="field"><label>Isi berkas <span class="desc">(.md)</span></label><textarea id="vwe-body" class="vwe-area" spellcheck="false" placeholder="# Judul&#10;&#10;Tulis instruksi / catatan di sini…"></textarea></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost danger hidden" id="vwe-delete"><i class="fa-solid fa-trash"></i> Hapus</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" data-vwe-close>Batal</button>
+        <button class="btn primary" id="vwe-save">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Update / source dari GitHub -->
+  <div class="overlay hidden" id="ov-update">
+    <div class="modal narrow">
+      <div class="modal-head"><h2><i class="fa-solid fa-cloud-arrow-down"></i> Pembaruan</h2><button class="x" data-upd-close><i class="fa-solid fa-xmark"></i></button></div>
+      <div class="modal-body">
+        <div class="upd-ver">Versi saat ini: <b id="upd-current">—</b></div>
+        <div class="upd-ver">Sumber: <b id="upd-repo-label">—</b></div>
+        <div class="upd-result" id="upd-result">Memeriksa…</div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn ghost" id="upd-open" hidden><i class="fa-brands fa-github"></i> Buka GitHub</button>
+        <span class="spacer"></span>
+        <button class="btn ghost" data-upd-close>Tutup</button>
+        <button class="btn primary" id="upd-check"><i class="fa-solid fa-rotate"></i> Periksa</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
